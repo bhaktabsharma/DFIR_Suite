@@ -1,0 +1,41 @@
+{
+  "name": "dfir-toolkit",
+  "version": "1.0.0",
+  "description": "Digital Forensics All-in-One Toolkit",
+  "main": "main.js",
+  "author": "DFIR Toolkit",
+  "license": "ISC",
+  "scripts": {
+    "start": "electron .",
+    "dev":   "electron . --dev",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "electron": "^33.0.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.dfirtoolkit.app",
+    "productName": "DFIR Toolkit",
+    "win": {
+      "target": "nsis",
+      "icon": "renderer/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "**/*",
+      "!node_modules/.cache"
+    ],
+    "extraResources": [
+      { "from": "../backend", "to": "backend", "filter": ["**/*"] },
+      { "from": "../evidence", "to": "evidence" },
+      { "from": "../reports",  "to": "reports" },
+      { "from": "../logs",     "to": "logs" }
+    ]
+  }
+}

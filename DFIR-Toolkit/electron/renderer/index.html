@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DFIR Toolkit</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LEGAL WARNING MODAL (shown on first launch)
+══════════════════════════════════════════════════════════ -->
+<div id="legal-modal" class="modal-overlay">
+  <div class="modal-box legal-modal">
+    <div class="modal-icon">⚖️</div>
+    <h2>Legal Authorization Required</h2>
+    <div class="legal-text">
+      <p><strong>DFIR Toolkit</strong> is a professional digital forensics tool intended <em>exclusively</em> for:</p>
+      <ul>
+        <li>✅ Authorized forensic investigations (with written permission)</li>
+        <li>✅ Corporate incident response (with employer authorization)</li>
+        <li>✅ Isolated malware analysis lab environments</li>
+        <li>✅ Educational and training purposes on owned/test systems</li>
+      </ul>
+      <p class="warning-text">⚠️ Unauthorized access to computer systems is a criminal offense in most jurisdictions.
+      Always obtain explicit written authorization before examining any system or evidence.</p>
+      <p>By clicking <strong>"I Understand and Accept"</strong>, you confirm that you have the legal authority
+      to use this tool for your current investigation.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="window.dfir?.close()">Decline &amp; Exit</button>
+      <button class="btn btn-primary" onclick="acceptLegal()">I Understand and Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     NEW CASE MODAL
+══════════════════════════════════════════════════════════ -->
+<div id="new-case-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2>🗂️ Create New Case</h2>
+    <p class="modal-sub">All forensic evidence will be organized under this case.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Case Name <span class="required">*</span></label>
+        <input type="text" id="nc-name" placeholder="e.g. Malware Incident 2025-01" />
+      </div>
+      <div class="form-group">
+        <label>Examiner Name <span class="required">*</span></label>
+        <input type="text" id="nc-examiner" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Case Number</label>
+        <input type="text" id="nc-number" placeholder="e.g. IR-2025-001 (optional)" />
+      </div>
+      <div class="form-group">
+        <label>Client / Organization</label>
+        <input type="text" id="nc-client" placeholder="Optional" />
+      </div>
+      <div class="form-group full-width">
+        <label>Description</label>
+        <textarea id="nc-desc" rows="3" placeholder="Brief summary of the investigation..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('new-case-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewCase()">Create Case →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN APP LAYOUT
+══════════════════════════════════════════════════════════ -->
+<div id="app" class="app-layout hidden">
+
+  <!-- ── Titlebar ─────────────────────────────────────────── -->
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <span class="app-logo">🔍</span>
+      <span class="app-name">DFIR Toolkit</span>
+      <span class="app-version" id="app-version">v1.0.0</span>
+      <span class="stage-badge">Stage 1</span>
+    </div>
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-right">
+      <span class="backend-status" id="backend-status">
+        <span class="dot dot-green"></span> Backend Online
+      </span>
+      <button class="win-btn" onclick="window.dfir?.minimize()">─</button>
+      <button class="win-btn" onclick="window.dfir?.maximize()">⬜</button>
+      <button class="win-btn win-btn-close" onclick="window.dfir?.close()">✕</button>
+    </div>
+  </div>
+
+  <!-- ── Body ─────────────────────────────────────────────── -->
+  <div class="body-layout">
+
+    <!-- ── Sidebar ─────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <!-- Case selector -->
+      <div class="sidebar-case-box">
+        <div class="case-label">ACTIVE CASE</div>
+        <div class="case-name" id="sidebar-case-name">No case selected</div>
+        <div class="case-id"   id="sidebar-case-id"></div>
+        <button class="btn btn-sm btn-ghost full-width mt-8" onclick="openModal('new-case-modal')">
+          + New Case
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a class="nav-item active" data-page="dashboard"      onclick="navigate('dashboard')">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a class="nav-item" data-page="cases"                 onclick="navigate('cases')">
+          <span class="nav-icon">🗂️</span> Cases
+        </a>
+
+        <div class="nav-section-label">ACQUISITION</div>
+        <a class="nav-item" data-page="ram_capture"    onclick="navigate('ram_capture')">
+          <span class="nav-icon">🧠</span> RAM Capture
+        </a>
+        <a class="nav-item" data-page="disk_imaging"   onclick="navigate('disk_imaging')">
+          <span class="nav-icon">💽</span> Disk Imaging
+        </a>
+
+        <div class="nav-section-label">ANALYSIS</div>
+        <a class="nav-item" data-page="ram_analysis"   onclick="navigate('ram_analysis')">
+          <span class="nav-icon">🔬</span> RAM Analysis
+        </a>
+        <a class="nav-item" data-page="disk_analysis"  onclick="navigate('disk_analysis')">
+          <span class="nav-icon">🔍</span> Disk Analysis
+        </a>
+        <a class="nav-item" data-page="filesystems"    onclick="navigate('filesystems')">
+          <span class="nav-icon">🗄️</span> File System
+        </a>
+
+        <div class="nav-section-label">RECOVERY</div>
+        <a class="nav-item" data-page="data_recovery"  onclick="navigate('data_recovery')">
+          <span class="nav-icon">♻️</span> Data Recovery
+        </a>
+        <a class="nav-item" data-page="data_carving"   onclick="navigate('data_carving')">
+          <span class="nav-icon">🪄</span> Data Carving
+        </a>
+
+        <div class="nav-section-label">OUTPUT</div>
+        <a class="nav-item" data-page="reporting"      onclick="navigate('reporting')">
+          <span class="nav-icon">📊</span> Reports
+        </a>
+        <a class="nav-item" data-page="ai_analysis"    onclick="navigate('ai_analysis')">
+          <span class="nav-icon">🤖</span> AI Analysis
+        </a>
+
+        <div class="nav-section-label">SYSTEM</div>
+        <a class="nav-item" data-page="timeline"      onclick="navigate('timeline')">
+          <span class="nav-icon">⏱️</span> Timeline
+        </a>
+        <a class="nav-item" data-page="evidence"      onclick="navigate('evidence')">
+          <span class="nav-icon">📦</span> Evidence
+        </a>
+        <a class="nav-item" data-page="hash_checker"  onclick="navigate('hash_checker')">
+          <span class="nav-icon">🔒</span> Hash Checker
+        </a>
+        <a class="nav-item" data-page="audit"                 onclick="navigate('audit')">
+          <span class="nav-icon">📋</span> Audit Log
+        </a>
+        <a class="nav-item" data-page="settings"              onclick="navigate('settings')">
+          <span class="nav-icon">⚙️</span> Settings
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ── Main Content ────────────────────────────────────── -->
+    <main class="main-content">
+
+      <!-- ── DASHBOARD PAGE ──────────────────────────────────── -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="page-sub">Welcome to DFIR Toolkit — Digital Forensics All-in-One Suite</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('new-case-modal')">+ New Case</button>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-cases">0</div>
+              <div class="stat-label">Active Cases</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🧩</div>
+            <div class="stat-info">
+              <div class="stat-value">17</div>
+              <div class="stat-label">Features (All Ready)</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-value">70</div>
+              <div class="stat-label">Tests Passing</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-logs">0</div>
+              <div class="stat-label">Audit Log Entries</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module progress -->
+        <div class="section-title">Build Progress</div>
+        <div class="module-grid" id="module-grid">
+          <!-- filled by JS -->
+        </div>
+
+        <!-- Recent cases -->
+        <div class="section-title mt-24">Recent Cases</div>
+        <div class="table-wrap">
+          <table class="data-table" id="dash-cases-table">
+            <thead>
+              <tr>
+                <th>Case ID</th><th>Name</th><th>Examiner</th>
+                <th>Status</th><th>Created</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dash-cases-body">
+              <tr><td colspan="6" class="empty-row">No cases yet. Create your first case to begin.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- System info -->
+        <div class="section-title mt-24">System Information</div>
+        <div class="sysinfo-grid" id="sysinfo-grid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- ── CASES PAGE ─────────────────────────────────────── -->
+      <div id="page-cases" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Cases</h1>
+            <p class="page-sub">Manage your forensic investigation cases and chain of custody.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('new-case-modal')">+ New Case</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Case ID</th><th>Name</th><th>Examiner</th><th>Case #</th>
+                <th>Status</th><th>Evidence</th><th>Created</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cases-table-body">
+              <tr><td colspan="8" class="empty-row">No cases found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── AUDIT LOG PAGE ─────────────────────────────────── -->
+      <div id="page-audit" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Audit Log</h1>
+            <p class="page-sub">Tamper-evident record of all forensic actions. Critical for chain of custody.</p>
+          </div>
+          <button class="btn btn-ghost" onclick="loadAuditLog()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table audit-table">
+            <thead>
+              <tr>
+                <th>Time</th><th>Module</th><th>Action</th><th>Status</th>
+                <th>Case</th><th>Examiner</th><th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <tr><td colspan="7" class="empty-row">No log entries yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS PAGE (now managed by settingsPage module) ── -->
+      <div id="page-settings" class="page"></div>
+
+      <!-- ── NEW SYSTEM PAGES ──────────────────────────────────── -->
+      <div id="page-timeline"     class="page"></div>
+      <div id="page-evidence"     class="page"></div>
+      <div id="page-hash_checker" class="page"></div>
+
+      <!-- ── MODULE PLACEHOLDER PAGES ──────────────────────── -->
+      <div id="page-ram_capture"   class="page"></div>
+      <div id="page-ram_analysis"  class="page"></div>
+      <div id="page-disk_imaging"  class="page"></div>
+      <div id="page-disk_analysis" class="page"></div>
+      <div id="page-filesystems"   class="page"></div>
+      <div id="page-data_recovery" class="page"></div>
+      <div id="page-data_carving"  class="page"></div>
+      <div id="page-reporting"     class="page"></div>
+      <div id="page-ai_analysis"   class="page"></div>
+
+    </main>
+  </div>
+
+  <!-- ── Log Panel ────────────────────────────────────────── -->
+  <div class="log-panel" id="log-panel">
+    <div class="log-panel-header" onclick="toggleLogPanel()">
+      <span>📋 Activity Log</span>
+      <span id="log-toggle-icon">▼</span>
+    </div>
+    <div class="log-entries" id="log-entries">
+      <div class="log-entry log-info">DFIR Toolkit initialized. Ready for forensic work.</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script src="js/api.js"></script>
+<script src="js/pages/ram_capture.js"></script>
+<script src="js/pages/ram_analysis.js"></script>
+<script src="js/pages/all_modules.js"></script>
+<script src="js/pages/extra_pages.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
