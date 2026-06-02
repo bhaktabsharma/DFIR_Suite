@@ -50,6 +50,7 @@ DFIR-Toolkit/
 ### Windows (Recommended)
 ```batch
 install.bat
+Bypass smart app blocking- (if smart app control shows then- Go properties of install.bat-security-check unblock)
 ```
 
 ### Linux (Coming Soon)
