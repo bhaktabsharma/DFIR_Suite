@@ -105,6 +105,18 @@ See `docs/developer_guide.md` for module architecture, adding new modules, and p
 
 ---
 
+### ☕ Support This Project
+
+If you find this project useful, consider supporting its development. Support is optional and helps maintain the project and create more free open-source cybersecurity and developer tools.
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bhaktabsharma)
+
+[Buy me a coffee](https://www.buymeacoffee.com/bhaktabsharma)
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/bhaktabsharma)
+
+---
+
 ## 📄 License
 
 For authorized professional and educational use only.

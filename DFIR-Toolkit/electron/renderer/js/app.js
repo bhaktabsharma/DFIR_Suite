@@ -49,7 +49,7 @@ async function initApp() {
 // ── Load settings into memory only ────────────────────────────────
 async function loadSettingsIntoMemory() {
   try {
-    const s = await fetch("http://127.0.0.1:7731/api/settings").then(r => r.json());
+    const s = await api.settings.get();
     state.settings = s || {};
   } catch {}
 }

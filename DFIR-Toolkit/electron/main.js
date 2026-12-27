@@ -5,12 +5,14 @@
  */
 
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const crypto = require("crypto");
 const path   = require("path");
 const http   = require("http");
 const { spawn } = require("child_process");
 
 const BACKEND_PORT = 7731;
 const BACKEND_URL  = `http://127.0.0.1:${BACKEND_PORT}`;
+const API_TOKEN    = crypto.randomBytes(32).toString("hex");
 const IS_DEV       = process.argv.includes("--dev");
 
 let mainWindow   = null;
@@ -27,7 +29,7 @@ function startPythonBackend() {
   pythonProcess = spawn(pythonCmd, ["-m", "uvicorn", "backend.main:app",
     "--host", "127.0.0.1", "--port", String(BACKEND_PORT)], {
     cwd:   projectRoot,
-    env:   { ...process.env, PYTHONPATH: projectRoot },
+    env:   { ...process.env, PYTHONPATH: projectRoot, DFIR_API_TOKEN: API_TOKEN },
     stdio: ["pipe", "pipe", "pipe"],
   });
 
@@ -134,6 +136,7 @@ app.on("will-quit", () => {
 
 // ── IPC Handlers ──────────────────────────────────────────────────────────────
 ipcMain.handle("get-backend-url", () => BACKEND_URL);
+ipcMain.handle("get-api-token", () => API_TOKEN);
 ipcMain.handle("get-app-version", () => app.getVersion());
 
 ipcMain.handle("window-minimize", () => mainWindow?.minimize());

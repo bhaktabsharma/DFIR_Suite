@@ -4,11 +4,23 @@
  */
 
 const API_BASE = "http://127.0.0.1:7731/api";
+let _cachedToken = null;
+
+async function getAuthHeaders() {
+  if (!_cachedToken && window.dfir?.getApiToken) {
+    _cachedToken = await window.dfir.getApiToken();
+  }
+  const headers = { "Content-Type": "application/json" };
+  if (_cachedToken) {
+    headers["X-DFIR-Token"] = _cachedToken;
+  }
+  return headers;
+}
 
 async function apiCall(method, endpoint, body = null) {
   const options = {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers: await getAuthHeaders(),
   };
   if (body) options.body = JSON.stringify(body);
   try {

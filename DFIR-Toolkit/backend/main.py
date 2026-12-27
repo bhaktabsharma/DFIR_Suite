@@ -5,11 +5,13 @@ Serves all forensic module APIs to the Electron frontend.
 """
 import sys
 import os
+import secrets
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fastapi import FastAPI, HTTPException, Body
+from fastapi import FastAPI, HTTPException, Body, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -48,11 +50,26 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],       # Electron renderer
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[
+        "http://127.0.0.1:7731",
+        "http://localhost:7731",
+        "null",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-DFIR-Token"],
 )
+
+
+@app.middleware("http")
+async def require_launch_token(request: Request, call_next):
+    """Enforce per-launch X-DFIR-Token when DFIR_API_TOKEN is configured."""
+    expected = os.environ.get("DFIR_API_TOKEN", "")
+    if expected and request.url.path.startswith("/api") and request.url.path != "/api/health" and request.method != "OPTIONS":
+        provided = request.headers.get("X-DFIR-Token", "")
+        if not provided or not secrets.compare_digest(provided, expected):
+            return JSONResponse(status_code=401, content={"detail": "Invalid or missing X-DFIR-Token"})
+    return await call_next(request)
 
 # ── Register Module Routers ───────────────────────────────────────────────────
 for router in [

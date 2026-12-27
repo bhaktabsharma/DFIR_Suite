@@ -5,8 +5,9 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("dfir", {
-  // Backend URL
+  // Backend URL & Auth
   getBackendUrl: () => ipcRenderer.invoke("get-backend-url"),
+  getApiToken:   () => ipcRenderer.invoke("get-api-token"),
   getAppVersion: () => ipcRenderer.invoke("get-app-version"),
 
   // Window controls
